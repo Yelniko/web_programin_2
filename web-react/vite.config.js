@@ -9,4 +9,14 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react(), tailwindcss()],
+  server: {
+    proxy: {
+      '/echo': {
+        target: 'https://postman-echo.com',
+        changeOrigin: true,
+        secure: true,
+        rewrite: (p) => p.replace(/^\/echo/, ''),
+      },
+    },
+  },
 })
