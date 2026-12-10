@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useNavigateCountdown } from '../hooks/useNavigateCountdown.js';
 
 export default function ContactFormRHF() {
     const [status, setStatus] = useState('idle');
     const [error, setError] = useState('');
+    const { secondsLeft, startCountdown } = useNavigateCountdown();
 
     const endpoint = 'https://jsonplaceholder.typicode.com/posts';
 
@@ -22,6 +24,7 @@ export default function ContactFormRHF() {
     });
 
     async function onValid(data) {
+        if (secondsLeft > 0) return;
         setStatus('loading');
         setError('');
 
@@ -44,6 +47,10 @@ export default function ContactFormRHF() {
 
             setStatus('success');
             reset();
+            startCountdown(5, '/', {
+                replace: true,
+                state: { from: 'contact-success' },
+            });
         } catch (e) {
             setError(e.message || 'Network error');
             setStatus('error');
@@ -73,6 +80,7 @@ export default function ContactFormRHF() {
                     className="contact-form__input"
                     placeholder="Ваше ПІБ"
                     {...register('name', {
+                        setValueAs: value => value.trim(),
                         required: 'Вкажіть ПІБ',
                         minLength: {
                             value: 2,
@@ -100,6 +108,7 @@ export default function ContactFormRHF() {
                     className="contact-form__input"
                     placeholder="you@example.com"
                     {...register('email', {
+                        setValueAs: value => value.trim(),
                         required: 'Email обов’язковий',
                         pattern: {
                             value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
@@ -126,6 +135,7 @@ export default function ContactFormRHF() {
                     className="contact-form__textarea"
                     placeholder="Ваше повідомлення"
                     {...register('message', {
+                        setValueAs: value => value.trim(),
                         required: 'Вкажіть повідомлення',
                         minLength: {
                             value: 10,
@@ -141,24 +151,24 @@ export default function ContactFormRHF() {
 
             <button
                 className="contact-form__button"
-                disabled={isSubmitting || status === 'loading'}
+                disabled={isSubmitting || status === 'loading' || secondsLeft > 0}
             >
                 Надіслати (JSON)
             </button>
 
             {status === 'loading' && (
-                <small>Надсилання...</small>
+                <small role="status">Надсилання...</small>
             )}
 
             {status === 'error' && (
-                <small style={{ color: 'red' }}>
+                <small role="alert" style={{ color: 'red' }}>
                     Помилка: {error}
                 </small>
             )}
 
             {status === 'success' && (
-                <small style={{ color: 'green' }}>
-                    Відправлено! Перевір відповідь у консолі.
+                <small role="status" style={{ color: 'var(--brand)' }}>
+                    Відправлено! Перехід на головну через {secondsLeft} с.
                 </small>
             )}
         </form>
