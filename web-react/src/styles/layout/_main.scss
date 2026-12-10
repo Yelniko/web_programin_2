@@ -1,8 +1,12 @@
+.app-theme-root {
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100svh;
+}
+
 .main{
   padding: var(--space-6);
-  max-width: var(--container);
   width: 100%;
-  margin-inline: auto;
 
   &__title{ margin: 0 0 var(--space-6); }
 }
@@ -21,9 +25,32 @@
 .team{
   &__title{ margin: 0 0 var(--space-4); font-size: var(--fs-h2);}
 
+  &__search{
+    display: grid;
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
+    max-width: 480px;
+
+    input{
+      width: 100%;
+      min-width: 0;
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-1);
+      background: var(--surface);
+      color: var(--fg);
+      font: inherit;
+
+      &:focus-visible{
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+      }
+    }
+  }
+
   &__list{
     display: grid;
     gap: var(--space-6);
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   }
 }
