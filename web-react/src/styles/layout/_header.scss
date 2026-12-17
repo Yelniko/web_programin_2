@@ -16,6 +16,8 @@
 
 .nav{
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-6) var(--space-4);
 
@@ -33,6 +35,14 @@
     margin-left: auto;
     color: #fff;
     background: var(--brand);
+
+    &:is(button){
+      border: 0;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--surface);
+    }
 
     &:hover,
     &:focus-visible{ background: var(--brand-600); }
