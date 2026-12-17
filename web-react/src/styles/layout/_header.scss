@@ -31,6 +31,15 @@
     &:focus-visible{ background: var(--brand-100); }
   }
 
+  &__link--active{
+    color: var(--brand);
+    background: var(--brand-100);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+
+  &__link--pending{ opacity: .6; }
+
   &__link--cta{
     margin-left: auto;
     color: #fff;

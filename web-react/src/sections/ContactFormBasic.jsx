@@ -1,18 +1,21 @@
 import { useState } from 'react';
+import { useNavigateCountdown } from '../hooks/useNavigateCountdown.js';
 
 export default function ContactFormBasic() {
     const [status, setStatus] = useState('idle');
     const [error, setError] = useState('');
+    const { secondsLeft, startCountdown } = useNavigateCountdown();
 
     const endpoint = '/echo/post';
 
     async function onSubmit(e) {
         e.preventDefault();
+        if (status === 'loading' || secondsLeft > 0) return;
 
         setStatus('loading');
         setError('');
 
-        const form = e.target;
+        const form = e.currentTarget;
         const fd = new FormData(form);
 
         try {
@@ -31,6 +34,10 @@ export default function ContactFormBasic() {
 
             setStatus('success');
             form.reset();
+            startCountdown(5, '/', {
+                replace: true,
+                state: { from: 'contact-success' },
+            });
         } catch (e) {
             setError(e.message || 'Network error');
             setStatus('error');
@@ -40,8 +47,9 @@ export default function ContactFormBasic() {
     return (
         <form className="contact-form" onSubmit={onSubmit}>
             <div className="contact-form__item">
-                <label className="contact-form__label">ПІБ</label>
+                <label htmlFor="basic-name" className="contact-form__label">ПІБ</label>
                 <input
+                    id="basic-name"
                     name="name"
                     required
                     className="contact-form__input"
@@ -50,8 +58,9 @@ export default function ContactFormBasic() {
             </div>
 
             <div className="contact-form__item">
-                <label className="contact-form__label">Email</label>
+                <label htmlFor="basic-email" className="contact-form__label">Email</label>
                 <input
+                    id="basic-email"
                     name="email"
                     type="email"
                     required
@@ -61,10 +70,11 @@ export default function ContactFormBasic() {
             </div>
 
             <div className="contact-form__item">
-                <label className="contact-form__label">
+                <label htmlFor="basic-message" className="contact-form__label">
                     Повідомлення
                 </label>
                 <textarea
+                    id="basic-message"
                     name="message"
                     required
                     className="contact-form__textarea"
@@ -74,24 +84,24 @@ export default function ContactFormBasic() {
 
             <button
                 className="contact-form__button"
-                disabled={status === 'loading'}
+                disabled={status === 'loading' || secondsLeft > 0}
             >
                 Надіслати (FormData)
             </button>
 
             {status === 'loading' && (
-                <small>Надсилання...</small>
+                <small role="status">Надсилання...</small>
             )}
 
             {status === 'error' && (
-                <small style={{ color: 'red' }}>
+                <small role="alert" style={{ color: 'red' }}>
                     Помилка: {error}
                 </small>
             )}
 
             {status === 'success' && (
-                <small style={{ color: 'green' }}>
-                    Відправлено! Перевір відповідь у консолі.
+                <small role="status" style={{ color: 'var(--brand)' }}>
+                    Відправлено! Перехід на головну через {secondsLeft} с.
                 </small>
             )}
         </form>

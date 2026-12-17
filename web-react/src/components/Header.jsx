@@ -1,31 +1,50 @@
 import { useTheme } from "../hooks/useTheme.js";
+import { NavLink } from "react-router";
 
-export default function Header({ onNavigate }) {
-    const { theme, toggleTheme } = useTheme();
+const baseClass = "nav__link";
 
-    function go(e, page) {
-        e.preventDefault();
-        onNavigate(page);
+function getNavLinkClass({ isActive, isPending }) {
+    let classes = baseClass;
+
+    if (isPending) {
+        classes += " nav__link--pending";
     }
+
+    if (isActive) {
+        classes += " nav__link--active";
+    }
+
+    return classes;
+}
+
+export default function Header() {
+    const { theme, toggleTheme } = useTheme();
 
     return (
         <header className="header">
-            <h1 className="header__title">Лабораторна робота № 11</h1>
+            <h1 className="header__title">Лабораторна робота № 12</h1>
             <nav className="nav" aria-label="Головна навігація">
-                <a className="nav__link" href="#" onClick={e => go(e, "home")}>
+                <NavLink
+                    to="/"
+                    end
+                    className={getNavLinkClass}
+                >
                     Головна
-                </a>
+                </NavLink>
 
-                <a className="nav__link" href="#" onClick={e => go(e, "about")}>
+                <NavLink
+                    to="/about"
+                    className={getNavLinkClass}
+                >
                     Про нас
-                </a>
+                </NavLink>
 
-                <a
-                    href="#contacts"
-                    onClick={(e) => go(e, 'contacts')}
+                <NavLink
+                    to="/contacts"
+                    className={getNavLinkClass}
                 >
                     Контакти
-                </a>
+                </NavLink>
 
                 <button
                     className="nav__link nav__link--cta"
